@@ -1,0 +1,29 @@
+Aarav Sharma
+Gwalior, MP | aarav.sharma@example.com | +91-9876543210 | github.com/aaravsharma
+
+EDUCATION
+Madhav Institute of Technology & Science (MITS), Gwalior
+B.Tech in Computer Science and Engineering (2023 - 2027) | CGPA: 8.4/10
+
+TECHNICAL SKILLS
+- Languages: Python, C++, JavaScript, SQL
+- AI & ML: LangChain, OpenAI API, RAG, FAISS, Prompt Engineering, Scikit-learn
+- Frameworks & Tools: Streamlit, FastAPI, Git, Docker, VS Code
+
+PROJECTS
+1. Smart Notes Q&A Assistant
+   - Built a PDF question-answering app using Python, Streamlit, and OpenAI embeddings.
+   - Implemented document chunking and vector search to retrieve relevant context.
+
+2. Student Attendance Tracker
+   - Developed a web dashboard using Python and SQLite to track daily attendance.
+   - Reduced manual entry time for faculty by automating CSV report generation.
+
+INTERNSHIP & TRAINING
+Skill Internship Program 2026 - Modern AI Engineering and Tools (MITS Gwalior)
+- Learned RAG pipelines, AI Agents, Tool Calling, MCP, and workflow automation.
+- Built end-to-end LLM applications with structured error handling and secure API keys.
+
+ACHIEVEMENTS
+- Finalist, Smart India Hackathon (Internal Round) 2025
+- Solved 250+ DSA problems on LeetCode and GeeksforGeeks

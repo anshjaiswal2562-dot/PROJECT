@@ -1,0 +1,15 @@
+Role: Junior AI / GenAI Engineer Intern
+Company: TechNova AI Labs
+
+Responsibilities:
+- Design and build LLM-powered applications using Python, OpenAI API, and LangChain / LangGraph.
+- Implement Retrieval-Augmented Generation (RAG) pipelines using vector databases such as FAISS or ChromaDB.
+- Build AI agents with tool calling and structured outputs.
+- Develop interactive web interfaces using Streamlit or FastAPI.
+- Write clean, modular code with proper error handling and secure environment variable management.
+
+Required Skills:
+- Strong proficiency in Python and SQL.
+- Hands-on experience with OpenAI API, LangChain, RAG, and vector databases.
+- Familiarity with Git, REST APIs, and prompt engineering.
+- Bonus: Experience with Docker, FastAPI, or evaluation metrics.
