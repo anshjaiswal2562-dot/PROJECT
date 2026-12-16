@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from src.agent import CareerCoachAgent, format_api_error
@@ -33,6 +34,11 @@ class AnalyzeRequest(BaseModel):
     api_key: str = ""
     model: str = "gpt-4o-mini"
     chat_history: list[dict[str, str]] = Field(default_factory=list)
+
+
+@app.get("/")
+def serve_ui() -> FileResponse:
+    return FileResponse(ROOT_DIR / "public" / "index.html")
 
 
 @app.get("/api/health")
