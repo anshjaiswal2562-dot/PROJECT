@@ -1,4 +1,6 @@
-streamlit
+fastapi
+uvicorn
+python-multipart
 openai
 langchain
 langchain-openai
@@ -7,4 +9,3 @@ langgraph
 langchain-text-splitters
 pypdf
 python-dotenv
-pytest

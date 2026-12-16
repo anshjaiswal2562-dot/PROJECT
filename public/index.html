@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Career & Resume Coach | RAG + AI Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-white flex items-center gap-2">
+          <span>🎯</span> Smart Career & Resume Coach
+        </h1>
+        <p class="text-slate-400 text-sm mt-1">
+          RAG (OpenAI Embeddings + Vector Store) &bull; LangGraph Tool-Calling Agent &bull; FastAPI on Vercel
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="envBadge" class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          Checking server...
+        </span>
+        <span id="chunkBadge" class="px-3 py-1 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800">
+          RAG Chunks: 0
+        </span>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Sidebar: Setup & Inputs -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <h2 class="font-semibold text-sm text-slate-200 uppercase tracking-wider">1. OpenAI Settings</h2>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">OpenAI API Key (optional if set on server)</label>
+            <input id="apiKey" type="password" placeholder="sk-..."
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Model</label>
+            <select id="modelSelect"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+              <option value="gpt-4o-mini" selected>gpt-4o-mini (Fast & Cost-Effective)</option>
+              <option value="gpt-4o">gpt-4o</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-sm text-slate-200 uppercase tracking-wider">2. Resume</h2>
+            <button onclick="loadSample()" class="text-xs px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-medium">
+              Load Sample Data
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Upload PDF or TXT Resume</label>
+            <input id="resumeFile" type="file" accept=".pdf,.txt,.md" onchange="handleFileUpload(event)"
+              class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700" />
+          </div>
+          <textarea id="resumeText" rows="7" placeholder="Or paste your resume text here..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+          <h2 class="font-semibold text-sm text-slate-200 uppercase tracking-wider">3. Target Job Description</h2>
+          <textarea id="jdText" rows="5" placeholder="Paste target Job Description (optional)..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+      </aside>
+
+      <!-- Right Main Area: Agent Actions & Chat -->
+      <main class="lg:col-span-8 flex flex-col gap-4">
+        <!-- Quick Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button onclick="runQuick('Analyze my resume against the target Job Description and give me my ATS match score, missing skills, and top 3 fixes.')"
+            class="bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl p-3 text-left transition">
+            <div class="text-sm font-semibold text-indigo-400">📊 ATS & JD Match</div>
+            <div class="text-xs text-slate-400 mt-0.5">Score, keyword gaps & fixes</div>
+          </button>
+          <button onclick="runQuick('Generate 5 medium-difficulty mock interview questions tailored to my resume projects and the JD.')"
+            class="bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl p-3 text-left transition">
+            <div class="text-sm font-semibold text-emerald-400">🎤 Mock Interview</div>
+            <div class="text-xs text-slate-400 mt-0.5">Tailored technical & HR questions</div>
+          </button>
+          <button onclick="runQuick('Search my resume for my project descriptions and rewrite the bullet points using the STAR method.')"
+            class="bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl p-3 text-left transition">
+            <div class="text-sm font-semibold text-amber-400">✍️ STAR Bullet Rewriter</div>
+            <div class="text-xs text-slate-400 mt-0.5">Upgrade project impact</div>
+          </button>
+        </div>
+
+        <!-- Chat Output Area -->
+        <div id="chatBox" class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex-1 min-h-[420px] max-h-[600px] overflow-y-auto space-y-4">
+          <div class="text-slate-400 text-sm text-center py-12">
+            Load Sample Data (or upload your Resume) and click a quick action or ask the AI Career Agent below.
+          </div>
+        </div>
+
+        <!-- Input Bar -->
+        <form onsubmit="handleSubmit(event)" class="flex gap-2">
+          <input id="queryInput" type="text" placeholder="Ask the AI Career Agent (e.g., What skills am I missing for this JD?)"
+            class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500" />
+          <button id="sendBtn" type="submit"
+            class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm disabled:opacity-50">
+            Send
+          </button>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const chatHistory = [];
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        const badge = document.getElementById('envBadge');
+        if (data.env_api_key_configured) {
+          badge.textContent = '✅ Server API Key Ready';
+          badge.className = 'px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800';
+        } else {
+          badge.textContent = '🔑 Enter OpenAI Key in Sidebar';
+        }
+      } catch {
+        document.getElementById('envBadge').textContent = '⚠️ API Offline';
+      }
+    }
+
+    async function loadSample() {
+      const res = await fetch('/api/sample');
+      const data = await res.json();
+      document.getElementById('resumeText').value = data.resume_text || '';
+      document.getElementById('jdText').value = data.job_description || '';
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/extract-pdf', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || 'Failed to read file');
+        return;
+      }
+      document.getElementById('resumeText').value = data.text;
+    }
+
+    function appendMessage(role, htmlContent, toolCalls = []) {
+      const box = document.getElementById('chatBox');
+      if (chatHistory.length === 0 && box.children.length === 1 && box.children[0].classList.contains('text-center')) {
+        box.innerHTML = '';
+      }
+      const wrapper = document.createElement('div');
+      wrapper.className = role === 'user'
+        ? 'bg-indigo-950/60 border border-indigo-800/70 rounded-xl p-3.5 ml-8'
+        : 'bg-slate-950 border border-slate-800 rounded-xl p-4 mr-4';
+
+      const label = document.createElement('div');
+      label.className = 'text-xs font-semibold mb-1.5 ' + (role === 'user' ? 'text-indigo-300' : 'text-emerald-400');
+      label.textContent = role === 'user' ? 'You' : '🎯 AI Career Agent';
+      wrapper.appendChild(label);
+
+      const body = document.createElement('div');
+      body.className = 'prose prose-invert prose-sm max-w-none text-slate-200 leading-relaxed';
+      body.innerHTML = htmlContent;
+      wrapper.appendChild(body);
+
+      if (toolCalls && toolCalls.length > 0) {
+        const details = document.createElement('details');
+        details.className = 'mt-3 bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 text-xs';
+        const summary = document.createElement('summary');
+        summary.className = 'cursor-pointer font-medium text-amber-300';
+        summary.textContent = `🛠️ Agent Tool Calls (${toolCalls.length})`;
+        details.appendChild(summary);
+
+        toolCalls.forEach(tc => {
+          const item = document.createElement('div');
+          item.className = 'mt-2 pt-2 border-t border-slate-800 text-slate-300';
+          item.innerHTML = `<div><strong>Tool:</strong> <code>${tc.name}</code> | <strong>Args:</strong> <code>${JSON.stringify(tc.args)}</code></div>`;
+          details.appendChild(item);
+        });
+        wrapper.appendChild(details);
+      }
+
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function runQuick(prompt) {
+      document.getElementById('queryInput').value = prompt;
+      sendQuery(prompt);
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('queryInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      sendQuery(q);
+    }
+
+    async function sendQuery(query) {
+      const resumeText = document.getElementById('resumeText').value.trim();
+      const jdText = document.getElementById('jdText').value.trim();
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const model = document.getElementById('modelSelect').value;
+
+      if (resumeText.length < 10) {
+        alert('Please upload a resume or click "Load Sample Data" first.');
+        return;
+      }
+
+      appendMessage('user', marked.parse(query));
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true;
+      btn.textContent = 'Thinking...';
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query,
+            resume_text: resumeText,
+            job_description: jdText,
+            api_key: apiKey,
+            model,
+            chat_history: chatHistory.slice(-6),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          appendMessage('assistant', `<span class="text-rose-400">Error: ${data.detail || 'Request failed'}</span>`);
+          return;
+        }
+        document.getElementById('chunkBadge').textContent = `RAG Chunks: ${data.chunk_count}`;
+        chatHistory.push({ role: 'user', content: query });
+        chatHistory.push({ role: 'assistant', content: data.answer });
+        appendMessage('assistant', marked.parse(data.answer), data.tool_calls);
+      } catch (err) {
+        appendMessage('assistant', `<span class="text-rose-400">Network error: ${err.message}</span>`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send';
+      }
+    }
+
+    checkHealth();
+  </script>
+</body>
+</html>
