@@ -1,6 +1,9 @@
 # Smart Career & Resume Coach
 
-An end-to-end AI Career Assistant built for the **SIP Final Assignment (Modern AI Engineering and Tools, 2026)**. It combines **RAG (Retrieval-Augmented Generation)** with a **LangGraph Tool-Calling AI Agent**, powered by the **OpenAI API** and a **Streamlit** web interface.
+🚀 **Live Demo (Vercel):** https://smart-career-coach-six.vercel.app  
+📦 **GitHub Repository:** https://github.com/anshjaiswal2562-dot/PROJECT
+
+An end-to-end AI Career Assistant built for the **SIP Final Assignment (Modern AI Engineering and Tools, 2026)**. It combines **RAG (Retrieval-Augmented Generation)** with a **LangGraph Tool-Calling AI Agent**, powered by the **OpenAI API** and **FastAPI / Streamlit** web interfaces.
 
 ## Features
 - **RAG Pipeline (`src/rag.py`)**: Extracts text from PDF/TXT resumes, splits it into semantic chunks (`RecursiveCharacterTextSplitter`), generates embeddings via OpenAI (`text-embedding-3-small`), and indexes them in LangChain's `InMemoryVectorStore` for similarity search.
