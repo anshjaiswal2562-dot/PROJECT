@@ -33,14 +33,23 @@
       <!-- Left Sidebar: Setup & Inputs -->
       <aside class="lg:col-span-4 space-y-4">
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-          <h2 class="font-semibold text-sm text-slate-200 uppercase tracking-wider">1. OpenAI Settings</h2>
+          <h2 class="font-semibold text-sm text-slate-200 uppercase tracking-wider">1. AI Engine & Key</h2>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">OpenAI API Key (optional if set on server)</label>
-            <input id="apiKey" type="password" placeholder="sk-..."
+            <label class="block text-xs text-slate-400 mb-1">Mode</label>
+            <select id="modeSelect"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+              <option value="auto" selected>Auto (Free Offline if no key / fallback)</option>
+              <option value="offline">Free Offline RAG Mode (No API Key)</option>
+              <option value="openai">OpenAI API Only</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">OpenAI API Key (optional — works without it!)</label>
+            <input id="apiKey" type="password" placeholder="sk-... (optional)"
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Model</label>
+            <label class="block text-xs text-slate-400 mb-1">OpenAI Model (when key is used)</label>
             <select id="modelSelect"
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
               <option value="gpt-4o-mini" selected>gpt-4o-mini (Fast & Cost-Effective)</option>
@@ -122,10 +131,11 @@
         const data = await res.json();
         const badge = document.getElementById('envBadge');
         if (data.env_api_key_configured) {
-          badge.textContent = '✅ Server API Key Ready';
+          badge.textContent = '✅ Server OpenAI Key Ready';
           badge.className = 'px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800';
         } else {
-          badge.textContent = '🔑 Enter OpenAI Key in Sidebar';
+          badge.textContent = '🟢 Free Offline Mode Ready (No Key Needed)';
+          badge.className = 'px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800';
         }
       } catch {
         document.getElementById('envBadge').textContent = '⚠️ API Offline';
@@ -213,6 +223,7 @@
       const jdText = document.getElementById('jdText').value.trim();
       const apiKey = document.getElementById('apiKey').value.trim();
       const model = document.getElementById('modelSelect').value;
+      const mode = document.getElementById('modeSelect').value;
 
       if (resumeText.length < 10) {
         alert('Please upload a resume or click "Load Sample Data" first.');
@@ -234,6 +245,7 @@
             job_description: jdText,
             api_key: apiKey,
             model,
+            mode,
             chat_history: chatHistory.slice(-6),
           }),
         });
@@ -242,7 +254,7 @@
           appendMessage('assistant', `<span class="text-rose-400">Error: ${data.detail || 'Request failed'}</span>`);
           return;
         }
-        document.getElementById('chunkBadge').textContent = `RAG Chunks: ${data.chunk_count}`;
+        document.getElementById('chunkBadge').textContent = `RAG Chunks: ${data.chunk_count} (${data.engine || 'rag'})`;
         chatHistory.push({ role: 'user', content: query });
         chatHistory.push({ role: 'assistant', content: data.answer });
         appendMessage('assistant', marked.parse(data.answer), data.tool_calls);
